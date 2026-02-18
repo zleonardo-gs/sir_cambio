@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Questionário de Mapeamento de Exposição Cambial</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --primary-color: #1e3a8a;
+        --primary-light: #3b82f6;
+        --secondary-color: #64748b;
+        --bg-color: #f8fafc;
+        --card-bg: #ffffff;
+        --text-color: #1e293b;
+        --border-color: #e2e8f0;
+        --success-color: #10b981;
+        --warning-color: #f59e0b;
+      }
+      * { box-sizing: border-box; margin: 0; padding: 0; }
+      body { font-family: 'Inter', sans-serif; background-color: var(--bg-color); color: var(--text-color); line-height: 1.6; padding-bottom: 40px; }
+      .container { max-width: 900px; margin: 0 auto; padding: 20px; }
+      
+      /* Header */
+      header { background-color: var(--card-bg); padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 30px; text-align: center; border-top: 5px solid var(--primary-color); }
+      h1 { color: var(--primary-color); font-size: 1.8rem; margin-bottom: 10px; }
+      .subtitle { color: var(--secondary-color); font-size: 1rem; }
+
+      /* Progress Bar */
+      .progress-container { margin-bottom: 30px; position: sticky; top: 0; z-index: 100; background-color: var(--bg-color); padding: 10px 0; }
+      .progress-bar-bg { background-color: #e2e8f0; border-radius: 10px; height: 10px; width: 100%; overflow: hidden; }
+      .progress-bar-fill { background-color: var(--primary-light); height: 100%; width: 0%; transition: width 0.3s ease; }
+      .progress-text { text-align: right; font-size: 0.85rem; color: var(--secondary-color); margin-top: 5px; }
+
+      /* Form Sections */
+      .form-section { background-color: var(--card-bg); border-radius: 12px; padding: 40px; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1); margin-bottom: 20px; display: none; animation: fadeIn 0.5s ease; }
+      .form-section.active { display: block; }
+      @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+      h2 { color: var(--primary-color); font-size: 1.4rem; margin-bottom: 25px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+      h3 { color: var(--text-color); font-size: 1.1rem; margin-top: 25px; margin-bottom: 15px; font-weight: 600; }
+
+      /* Inputs */
+      .form-group { margin-bottom: 20px; position: relative; }
+      label { display: block; margin-bottom: 8px; font-weight: 500; color: var(--text-color); }
+      .required::after { content: ' *'; color: #ef4444; }
+      input[type='text'], input[type='number'], input[type='email'], input[type='date'], input[type='tel'], select, textarea { width: 100%; padding: 12px; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1rem; transition: border-color 0.3s, box-shadow 0.3s; }
+      input:focus, select:focus, textarea:focus { outline: none; border-color: var(--primary-light); box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1); }
+
+      /* Radios/Checkbox */
+      .options-group { display: flex; flex-direction: column; gap: 10px; }
+      .radio-label, .checkbox-label { display: flex; align-items: center; cursor: pointer; padding: 10px; border: 1px solid var(--border-color); border-radius: 8px; transition: background-color 0.2s; }
+      .radio-label:hover, .checkbox-label:hover { background-color: #f1f5f9; }
+      input[type='radio'], input[type='checkbox'] { margin-right: 12px; width: 18px; height: 18px; accent-color: var(--primary-color); }
+
+      /* Tables */
+      .dynamic-table { width: 100%; border-collapse: collapse; margin-bottom: 15px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color); }
+      .dynamic-table th, .dynamic-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border-color); }
+      .dynamic-table th { background-color: #f1f5f9; font-weight: 600; color: var(--primary-color); }
+      .add-row-btn { background-color: transparent; color: var(--primary-light); border: 1px dashed var(--primary-light); padding: 8px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; width: 100%; transition: all 0.2s; }
+      .add-row-btn:hover { background-color: #eff6ff; }
+
+      /* Buttons */
+      .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+      button { padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; font-size: 1rem; }
+      .btn-prev { background-color: #e2e8f0; color: var(--text-color); border: none; }
+      .btn-prev:hover { background-color: #cbd5e1; }
+      .btn-next, .btn-submit { background-color: var(--primary-color); color: white; border: none; }
+      .btn-next:hover, .btn-submit:hover { background-color: #1e40af; }
+
+      /* Tooltips & Logic */
+      .tooltip { display: inline-block; margin-left: 8px; position: relative; cursor: help; color: var(--primary-light); }
+      .tooltip::before { content: 'ℹ️'; font-size: 0.9rem; }
+      .tooltip:hover::after { content: attr(data-tip); position: absolute; left: 50%; bottom: 125%; transform: translateX(-50%); background-color: #334155; color: white; padding: 8px 12px; border-radius: 6px; font-size: 0.85rem; white-space: pre-wrap; width: 250px; z-index: 10; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1); }
+      .conditional-field { display: none; margin-left: 20px; border-left: 3px solid var(--primary-light); padding-left: 20px; margin-top: 15px; }
+
+      /* Summary */
+      .summary-card { background-color: #f8fafc; border: 1px solid var(--border-color); border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+      .summary-item { display: flex; justify-content: space-between; margin-bottom: 10px; border-bottom: 1px dashed var(--border-color); padding-bottom: 5px; }
+      .summary-label { color: var(--secondary-color); }
+      .summary-value { font-weight: 600; color: var(--primary-color); }
+
+      /* Responsive */
+      @media (max-width: 768px) { .form-section { padding: 25px; } h1 { font-size: 1.5rem; } .dynamic-table { display: block; overflow-x: auto; } }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <header>
+        <h1>Questionário de Mapeamento de Exposição Cambial</h1>
+        <p class="subtitle">Diagnóstico de Risco e Estratégia para Importadores</p>
+      </header>
+
+      <div class="progress-container">
+        <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressBar" style="width: 10%;"></div></div>
+        <div class="progress-text" id="progressText">10% Concluído</div>
+      </div>
+
+      <form action="https://formsubmit.co/mesa.cambio@sirinvestimentos.com" method="POST">
+        <input type="hidden" name="_subject" value="Novo Diagnóstico de Câmbio - Cliente">
+        <input type="hidden" name="_template" value="table">
+        <input type="hidden" name="_captcha" value="false">
+
+        <div class="form-section active" id="section1">
+          <h2>1. Informações Cadastrais e Corporativas</h2>
+          <div class="form-group">
+            <label for="razaoSocial" class="required">Razão Social</label>
+            <input type="text" id="razaoSocial" name="Razao_Social" required>
+          </div>
+          <div class="form-group">
+            <label for="cnpj" class="required">CNPJ</label>
+            <input type="text" id="cnpj" name="CNPJ" placeholder="XX.XXX.XXX/XXXX-XX" oninput="maskCNPJ(this)" required>
+          </div>
+          <div class="form-group">
+            <label class="required">Segmento de Atuação</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Segmento_Atuacao" value="Industria" required> Indústria</label>
+              <label class="radio-label"><input type="radio" name="Segmento_Atuacao" value="Comercio"> Comércio</label>
+              <label class="radio-label"><input type="radio" name="Segmento_Atuacao" value="Outro"> Outro</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="faturamento" class="required">Faturamento Anual (R$)</label>
+            <input type="text" id="faturamento" name="Faturamento_Anual_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)" required>
+          </div>
+          <div class="form-group">
+            <label for="tempoAtuacao">Tempo de Atuação (anos)</label>
+            <input type="number" id="tempoAtuacao" name="Tempo_de_Atuacao_Anos" min="0">
+          </div>
+          <div class="form-group">
+            <label for="numFuncionarios">Número de Funcionários</label>
+            <input type="number" id="numFuncionarios" name="Numero_de_Funcionarios" min="0">
+          </div>
+          <h3>1.2 Estrutura Societária e Governança</h3>
+          <div class="form-group">
+            <label>Possui política formal de gestão de riscos?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Possui_Politica_Risco" value="Sim_Possui_Politica"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Possui_Politica_Risco" value="Nao_Possui_Politica"> Não</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Existe Comitê Financeiro ou de Riscos?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Possui_Comite_Financeiro" value="Sim_Possui_Comite"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Possui_Comite_Financeiro" value="Nao_Possui_Comite"> Não</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Quem são os responsáveis pela aprovação de operações de hedge? (múltipla escolha)</label>
+            <div class="options-group">
+              <label class="checkbox-label"><input type="checkbox" name="Aprovadores_Hedge" value="CFO"> Diretor Financeiro/CFO</label>
+              <label class="checkbox-label"><input type="checkbox" name="Aprovadores_Hedge" value="CEO"> Diretor Presidente/CEO</label>
+              <label class="checkbox-label"><input type="checkbox" name="Aprovadores_Hedge" value="Conselho"> Conselho de Administração</label>
+              <label class="checkbox-label"><input type="checkbox" name="Aprovadores_Hedge" value="Tesouraria"> Tesouraria</label>
+              <label class="checkbox-label"><input type="checkbox" name="Aprovadores_Hedge" value="Outro"> Outro: <input type="text" name="Aprovador_Outro_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>A empresa trabalha com auditoria externa?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Trabalha_Auditoria_Externa" value="Sim_Auditoria"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Trabalha_Auditoria_Externa" value="Nao_Auditoria"> Não</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Adota padrões contábeis internacionais (IFRS)? <span class="tooltip" data-tip="International Financial Reporting Standards"></span></label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Adota_IFRS" value="Sim_Adota_IFRS"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Adota_IFRS" value="Nao_Adota_IFRS"> Não</label>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" disabled>Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(1)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section2">
+          <h2>2. Caracterização da Exposição Cambial</h2>
+          <h3>2.1 Perfil das Importações</h3>
+          <div class="form-group">
+            <label for="totalImport12m" class="required">Valor Total de Importações (Últimos 12 meses - USD)</label>
+            <input type="text" id="totalImport12m" name="Valor_Total_Importacao_12m_USD" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateMonthlyAvg();" required>
+          </div>
+          <div class="form-group">
+            <label for="mediaMensalUSD">Média Mensal Estimada (USD)</label>
+            <input type="text" id="mediaMensalUSD" name="Media_Mensal_Estimada_USD" readonly style="background-color: #f1f5f9">
+          </div>
+          <div class="form-group">
+            <label>Frequência das Importações</label>
+            <select name="Frequencia_Importacoes">
+              <option value="">Selecione...</option>
+              <option value="Diaria">Diária</option>
+              <option value="Semanal">Semanal</option>
+              <option value="Quinzenal">Quinzenal</option>
+              <option value="Mensal">Mensal</option>
+              <option value="Trimestral">Trimestral</option>
+              <option value="Irregular">Irregular/Sazonal</option>
+              <option value="Outra">Outra</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Apresenta Sazonalidade?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Apresenta_Sazonalidade" value="Sim_Sazonal" onclick="toggleConditional('sazonalContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Apresenta_Sazonalidade" value="Nao_Sazonal" onclick="toggleConditional('sazonalContainer', false)"> Não</label>
+            </div>
+            <div id="sazonalContainer" class="conditional-field">
+              <label>Meses de Pico:</label>
+              <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 15px;">
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Jan"> Jan</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Fev"> Fev</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Mar"> Mar</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Abr"> Abr</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Mai"> Mai</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Jun"> Jun</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Jul"> Jul</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Ago"> Ago</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Set"> Set</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Out"> Out</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Nov"> Nov</label>
+                <label><input type="checkbox" name="Meses_Sazonalidade" value="Dez"> Dez</label>
+              </div>
+              <label>Percentual de aumento no período de pico (%)</label>
+              <input type="number" name="Percentual_Aumento_Pico" placeholder="%" min="0" max="1000">
+            </div>
+          </div>
+          <h3>2.1.3 Tipologia dos Produtos Importados</h3>
+          <div class="form-group">
+            <label>Tipo de produto predominante (múltipla escolha)</label>
+            <div class="options-group">
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Materia_Prima"> Matérias-primas</label>
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Insumos"> Insumos produtivos</label>
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Maquinario"> Maquinário e equipamentos</label>
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Componentes"> Componentes/Peças</label>
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Acabados"> Produtos acabados para revenda</label>
+              <label class="checkbox-label"><input type="checkbox" name="Tipo_Produto_Importado" value="Outros"> Outros: <input type="text" name="Tipo_Produto_Outro_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+            </div>
+          </div>
+          <h3>2.2 Estrutura de Pagamentos</h3>
+          <h4 style="font-size: 1rem; color: var(--secondary-color); margin-top: 15px; margin-bottom: 10px;">2.2.1 Condições Comerciais</h4>
+          <div class="form-group">
+            <label>Pagamento Antecipado (Pré-embarque)</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 10px;">
+              <div>
+                <label style="font-weight: normal;">% das operações antecipadas:</label>
+                <input type="number" name="Percentual_Operacoes_Antecipadas" placeholder="%" min="0" max="100">
+              </div>
+              <div>
+                <label style="font-weight: normal;">Prazo médio (pré-embarque):</label>
+                <select name="Prazo_Medio_Antecipado">
+                  <option value="">Selecione...</option>
+                  <option value="30d">30 dias</option>
+                  <option value="60d">60 dias</option>
+                  <option value="90d">90 dias</option>
+                  <option value="120d">120 dias</option>
+                  <option value="180d+">180 dias ou mais</option>
+                  <option value="Variavel">Variável</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Pagamento À Vista ou Postecipado (Após embarque)</label>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+              <div>
+                <label style="font-weight: normal;">% das operações à vista/postecipadas:</label>
+                <input type="number" name="Percentual_Operacoes_Postecipadas" placeholder="%" min="0" max="100">
+              </div>
+              <div>
+                <label style="font-weight: normal;">Prazo médio (após embarque):</label>
+                <select name="Prazo_Medio_Postecipado">
+                  <option value="">Selecione...</option>
+                  <option value="avista">À vista (BL)</option>
+                  <option value="30d">30 dias</option>
+                  <option value="60d">60 dias</option>
+                  <option value="90d">90 dias</option>
+                  <option value="120d">120 dias</option>
+                  <option value="180d+">180 dias ou mais</option>
+                  <option value="Variavel">Variável</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <h4 style="font-size: 1rem; color: var(--secondary-color); margin-top: 20px; margin-bottom: 10px;">2.2.2 Visibilidade de Fluxo Futuro</h4>
+          <div class="form-group">
+            <label>Com quanto tempo de antecedência consegue prever suas importações?</label>
+            <select name="Antecedencia_Previsao_Importacao">
+              <option value="">Selecione...</option>
+              <option value="Menos_1_mes">Menos de 1 mês</option>
+              <option value="1_a_3_meses">1 a 3 meses</option>
+              <option value="3_a_6_meses">3 a 6 meses</option>
+              <option value="6_a_12_meses">6 a 12 meses</option>
+              <option value="Mais_12_meses">Mais de 12 meses</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>A empresa trabalha com orçamento anual de importações?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Trabalha_Orcamento_Anual" value="Sim_Orcamento" onclick="toggleConditional('orcamentoContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Trabalha_Orcamento_Anual" value="Nao_Orcamento" onclick="toggleConditional('orcamentoContainer', false)"> Não</label>
+            </div>
+            <div id="orcamentoContainer" class="conditional-field">
+              <div class="form-group">
+                <label>Grau de aderência ao orçamento:</label>
+                <select name="Grau_Aderencia_Orcamento">
+                  <option value="">Selecione...</option>
+                  <option value="MuitoAlto_10%">Muito alto (variação < 10%)</option>
+                  <option value="Alto_10-20%">Alto (variação entre 10-20%)</option>
+                  <option value="Medio_20-30%">Médio (variação entre 20-30%)</option>
+                  <option value="Baixo_30%">Baixo (variação > 30%)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Orçamento para o ano corrente (R$):</label>
+                <input type="text" name="Valor_Orcamento_Ano_Corrente_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)">
+              </div>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(2)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(2)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section3">
+          <h2>3. Projeção de Exposição (Próximos 12 Meses)</h2>
+          <p style="font-size: 0.9rem; color: var(--secondary-color); margin-bottom: 20px">Preencha os valores estimados de pagamentos em Dólar (USD).</p>
+          <table class="dynamic-table" id="projectionTable">
+            <thead>
+              <tr><th>Período</th><th>Confirmados (USD)</th><th>Prováveis (USD)</th><th>Observações</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Mês 1</td><td><input type="text" name="Mes_01_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_01_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_01_Obs"></td></tr>
+              <tr><td>Mês 2</td><td><input type="text" name="Mes_02_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_02_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_02_Obs"></td></tr>
+              <tr><td>Mês 3</td><td><input type="text" name="Mes_03_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_03_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_03_Obs"></td></tr>
+              <tr><td>Mês 4</td><td><input type="text" name="Mes_04_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_04_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_04_Obs"></td></tr>
+              <tr><td>Mês 5</td><td><input type="text" name="Mes_05_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_05_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_05_Obs"></td></tr>
+              <tr><td>Mês 6</td><td><input type="text" name="Mes_06_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_06_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_06_Obs"></td></tr>
+              <tr><td>Mês 7</td><td><input type="text" name="Mes_07_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_07_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_07_Obs"></td></tr>
+              <tr><td>Mês 8</td><td><input type="text" name="Mes_08_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_08_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_08_Obs"></td></tr>
+              <tr><td>Mês 9</td><td><input type="text" name="Mes_09_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_09_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_09_Obs"></td></tr>
+              <tr><td>Mês 10</td><td><input type="text" name="Mes_10_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_10_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_10_Obs"></td></tr>
+              <tr><td>Mês 11</td><td><input type="text" name="Mes_11_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_11_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_11_Obs"></td></tr>
+              <tr><td>Mês 12</td><td><input type="text" name="Mes_12_Valor_Confirmado_USD" class="proj-input-conf" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_12_Valor_Provavel_USD" class="proj-input-prov" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateTotalProj();"></td><td><input type="text" name="Mes_12_Obs"></td></tr>
+            </tbody>
+            <tfoot>
+              <tr style="background-color: #eef2ff">
+                <td style="font-weight: bold">TOTAL CONFIRMADOS</td>
+                <td style="font-weight: bold; color: var(--primary-color)" id="totalConfDisplay">US$ 0.00</td>
+                <td colspan="2"><input type="hidden" name="Total_Confirmado_USD" id="totalConfInput"></td>
+              </tr>
+              <tr style="background-color: #eef2ff">
+                <td style="font-weight: bold">TOTAL PROVÁVEIS</td>
+                <td></td>
+                <td style="font-weight: bold; color: var(--primary-color)" id="totalProvDisplay">US$ 0.00</td>
+                <td><input type="hidden" name="Total_Provavel_USD" id="totalProvInput"></td>
+              </tr>
+              <tr style="background-color: #dbeafe">
+                <td style="font-weight: bold; font-size: 1.1rem;">TOTAL ANUAL</td>
+                <td colspan="2" style="font-weight: bold; color: var(--primary-color); font-size: 1.1rem;" id="totalAnualDisplay">US$ 0.00</td>
+                <td><input type="hidden" name="Total_Anual_Geral_USD" id="totalAnualInput"></td>
+              </tr>
+            </tfoot>
+          </table>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(3)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(3)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section4">
+          <h2>4. Receitas e Hedge Natural <span class="tooltip" data-tip="Hedge Natural ocorre quando a empresa possui receitas na mesma moeda das despesas"></span></h2>
+          <div class="form-group">
+            <label>Possui receitas em moeda estrangeira?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Possui_Receita_Estrangeira" value="Sim_Receita" onclick="toggleConditional('receitaContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Possui_Receita_Estrangeira" value="Nao_Receita" onclick="toggleConditional('receitaContainer', false)"> Não</label>
+            </div>
+            <div id="receitaContainer" class="conditional-field">
+              <div class="form-group">
+                <label>Valor Médio Mensal em USD (receitas)</label>
+                <input type="text" id="receitaMensal" name="Receita_Media_Mensal_USD" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this); calculateNetExposure();">
+              </div>
+              <div class="form-group">
+                <label>% das Receitas Totais</label>
+                <input type="number" name="Percentual_Sobre_Receita_Total" placeholder="%" min="0" max="100">
+              </div>
+            </div>
+          </div>
+          <div class="form-group" style="background-color: #f8fafc; padding: 15px; border-radius: 8px; border: 1px dashed var(--primary-light);">
+            <label style="color: var(--primary-color)">Exposição Líquida Mensal Estimada:</label>
+            <input type="text" id="netExposureDisplay" name="Exposicao_Liquida_Mensal_Calculada" readonly style="font-weight: bold; color: var(--text-color); border: none; background: transparent; font-size: 1.2rem;" value="US$ 0.00">
+            <small style="display: block; color: var(--secondary-color)">Cálculo: (Importação Média - Receita Média)</small>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(4)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(4)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section5">
+          <h2>5. Impacto Financeiro e Sensibilidade</h2>
+          <h3>5.1 Margem e Lucratividade</h3>
+          <div class="form-group">
+            <label>Margem Bruta Aproximada (%)</label>
+            <input type="number" name="Margem_Bruta_Percentual" placeholder="%" min="0" max="100">
+          </div>
+          <div class="form-group">
+            <label>Margem Líquida Aproximada (%)</label>
+            <input type="number" name="Margem_Liquida_Percentual" placeholder="%" min="0" max="100">
+          </div>
+          <div class="form-group">
+            <label>Percentual dos custos totais representado por importações (%)</label>
+            <input type="number" name="Percentual_Custo_Importacao" placeholder="%" min="0" max="100">
+          </div>
+          <h3>5.2 Análise de Sensibilidade</h3>
+          <div class="form-group">
+            <label>Qual sua expectativa para o câmbio (R$/USD) nos próximos 6 meses?</label>
+            <div class="options-group">
+              <label class="radio-label">
+                <input type="radio" name="Expectativa_Cambio_6m" value="Alta"> Alta (acima de <input type="text" name="Expectativa_Alta_Valor" style="width: 100px; display: inline; margin: 0 5px;" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)">)
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="Expectativa_Cambio_6m" value="Estavel"> Estável (entre <input type="text" name="Expectativa_Estavel_Min" style="width: 100px; display: inline; margin: 0 5px;" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)"> e <input type="text" name="Expectativa_Estavel_Max" style="width: 100px; display: inline; margin: 0 5px;" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)">)
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="Expectativa_Cambio_6m" value="Queda"> Queda (abaixo de <input type="text" name="Expectativa_Baixa_Valor" style="width: 100px; display: inline; margin: 0 5px;" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)">)
+              </label>
+              <label class="radio-label">
+                <input type="radio" name="Expectativa_Cambio_6m" value="SemExpectativa"> Não tenho expectativa definida
+              </label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="required">Qual taxa de câmbio (R$/USD) está contemplada no seu orçamento/planejamento?</label>
+            <input type="text" id="taxaOrcamento" name="Taxa_Cambio_Orcamento_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this); updateSection9Summary();" required>
+          </div>
+          <div class="form-group">
+            <label class="required">A partir de qual taxa o negócio fica inviável? (R$/USD)</label>
+            <input type="text" id="taxaInviavel" name="Taxa_Cambio_Inviavel_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this); updateSection9Summary();" style="border-color: #fca5a5;" required>
+          </div>
+          <div class="form-group">
+            <label class="required">Qual seria uma taxa considerada "confortável" para suas operações? (R$/USD)</label>
+            <input type="text" id="taxaConfortavel" name="Taxa_Cambio_Confortavel_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this); updateSection9Summary();" style="border-color: #86efac;" required>
+          </div>
+          <div class="form-group">
+            <label>Já teve prejuízos materiais devido ao câmbio?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Ja_Teve_Prejuizo_Cambial" value="Sim_Prejuizo" onclick="toggleConditional('prejuizoDetails', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Ja_Teve_Prejuizo_Cambial" value="Nao_Prejuizo" onclick="toggleConditional('prejuizoDetails', false)"> Não</label>
+            </div>
+            <div id="prejuizoDetails" class="conditional-field">
+              <label>Período e impacto estimado:</label>
+              <textarea name="Detalhes_Prejuizo_Passado" rows="2" placeholder="Ex: No 2º semestre de 2023..."></textarea>
+            </div>
+          </div>
+          <h3>5.3 Capacidade Financeira</h3>
+          <div class="form-group">
+            <label>Utiliza alguma linha de crédito para importação?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Usa_Linha_Credito_Importacao" value="Sim_Linha_Credito" onclick="toggleConditional('linhasCreditoContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Usa_Linha_Credito_Importacao" value="Nao_Linha_Credito" onclick="toggleConditional('linhasCreditoContainer', false)"> Não</label>
+            </div>
+            <div id="linhasCreditoContainer" class="conditional-field">
+              <div class="form-group">
+                <label>Qual o volume (USD) da linha?</label>
+                <input type="text" name="Volume_Linha_Credito_USD" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this)">
+              </div>
+              <div class="form-group">
+                <label>Qual o prazo das operações?</label>
+                <input type="text" name="Prazo_Linha_Credito" placeholder="Ex: 90 dias, 180 dias">
+              </div>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Liquidez (caixa + aplicações de curto prazo) - R$</label>
+            <input type="text" name="Liquidez_Disponivel_BRL" placeholder="R$ 0,00" oninput="formatCurrencyBRL(this)">
+          </div>
+          <div class="form-group">
+            <label>A empresa possui capacidade de aportar margem para operações de derivativos?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Capacidade_Aporte_Margem" value="Sim_Tem_Capacidade"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Capacidade_Aporte_Margem" value="Nao_Tem_Capacidade"> Não</label>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(5)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(5)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section6">
+          <h2>6. Experiência e Práticas Atuais de Hedge</h2>
+          <h3>6.1 Histórico de Hedge</h3>
+          <div class="form-group">
+            <label>A empresa já realizou operações de hedge cambial?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Ja_Realizou_Hedge" value="Sim_Ja_Fez" onclick="toggleHedgeExp(true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Ja_Realizou_Hedge" value="Nao_Nunca_Fez" onclick="toggleHedgeExp(false)"> Não</label>
+            </div>
+          </div>
+          <div id="hedgeExperienceYes" class="conditional-field">
+            <div class="form-group">
+              <label>Instrumentos já utilizados (múltipla escolha):</label>
+              <div class="options-group">
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="Futuro_BMF"> Contrato futuro de dólar (BM&F)</label>
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="NDF"> NDF (Non-Deliverable Forward)</label>
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="Opcoes"> Opções (Call/Put)</label>
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="Swap"> Swap cambial</label>
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="Forward"> Contrato a termo (forward)</label>
+                <label class="checkbox-label"><input type="checkbox" name="Instrumentos_Ja_Utilizados" value="Outros"> Outros: <input type="text" name="Instrumentos_Outros_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Frequência das operações de hedge:</label>
+              <div class="options-group">
+                <label class="radio-label"><input type="radio" name="Frequencia_Hedge_Passado" value="Sistematica"> Sistemática (sempre protege)</label>
+                <label class="radio-label"><input type="radio" name="Frequencia_Hedge_Passado" value="Frequente"> Frequente</label>
+                <label class="radio-label"><input type="radio" name="Frequencia_Hedge_Passado" value="Ocasional"> Ocasional</label>
+                <label class="radio-label"><input type="radio" name="Frequencia_Hedge_Passado" value="Rara"> Rara</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Percentual médio de exposição protegida (%):</label>
+              <input type="number" name="Percentual_Medio_Protegido" placeholder="%" min="0" max="100">
+            </div>
+            <div class="form-group">
+              <label>A experiência foi positiva?</label>
+              <div class="options-group">
+                <label class="radio-label"><input type="radio" name="Experiencia_Hedge_Positiva" value="Sim_Positiva"> Sim</label>
+                <label class="radio-label"><input type="radio" name="Experiencia_Hedge_Positiva" value="Nao_Negativa"> Não</label>
+                <label class="radio-label"><input type="radio" name="Experiencia_Hedge_Positiva" value="Parcialmente"> Parcialmente</label>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>Comentários sobre a experiência:</label>
+              <textarea name="Comentarios_Experiencia_Hedge" rows="3" placeholder="Descreva brevemente..."></textarea>
+            </div>
+          </div>
+          <div id="hedgeExperienceNo" class="conditional-field">
+            <div class="form-group">
+              <label>Motivos para não realizar hedge (múltipla escolha):</label>
+              <div class="options-group">
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Desconhecimento"> Desconhecimento das ferramentas</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Custo_Elevado"> Custo elevado</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Complexidade"> Complexidade operacional</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Sem_Necessidade"> Não vê necessidade</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Falta_Orientacao"> Falta de orientação especializada</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Restricoes_Internas"> Restrições internas (política, governança)</label>
+                <label class="checkbox-label"><input type="checkbox" name="Motivo_Nao_Hedge" value="Outros"> Outros: <input type="text" name="Motivo_Nao_Hedge_Outros" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+              </div>
+            </div>
+          </div>
+          <h3>6.2 Práticas Atuais de Proteção</h3>
+          <div class="form-group">
+            <label>Como a empresa se protege atualmente da variação cambial? (múltipla escolha)</label>
+            <div class="options-group">
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Nao_Protege"> Não se protege</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Reservas_USD"> Mantém reservas em USD</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Compra_Pronto"> Compra USD antecipadamente (câmbio pronto)</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Negocia_Prazos"> Negocia prazos com fornecedores</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Ajusta_Precos"> Ajusta preços aos clientes</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Diversifica"> Diversifica fornecedores/moedas</label>
+              <label class="checkbox-label"><input type="checkbox" name="Praticas_Atuais_Protecao" value="Outros"> Outros: <input type="text" name="Praticas_Atuais_Outros_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(6)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(6)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section7">
+          <h2>7. Objetivos e Apetite a Risco</h2>
+          <h3>7.1 Objetivos com Hedge</h3>
+          <div class="form-group">
+            <label>Quais são os principais objetivos da empresa ao buscar proteção cambial? (múltipla escolha)</label>
+            <div class="options-group">
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Previsibilidade"> Garantir previsibilidade de custos</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Margem"> Proteger margem de lucro</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Caixa"> Estabilizar fluxo de caixa</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Planejamento"> Melhorar planejamento orçamentário</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Downside_Protection"> Evitar surpresas negativas (downside protection)</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Upside_Potential"> Aproveitar possíveis quedas do dólar (upside potential)</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Financiamento"> Atender requisitos de financiamento/credores</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Competitividade"> Melhorar competitividade de preços</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Compliance"> Compliance contábil (hedge accounting)</label>
+              <label class="checkbox-label"><input type="checkbox" name="Objetivos_Hedge" value="Outros"> Outros: <input type="text" name="Objetivos_Outros_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+            </div>
+          </div>
+          <h3>7.2 Perfil de Risco e Preferências</h3>
+          <h4 style="font-size: 1rem; color: var(--secondary-color); margin-top: 15px; margin-bottom: 10px;">7.2.1 Apetite a Risco</h4>
+          <div class="form-group">
+            <label>Como você classificaria o perfil de risco da empresa?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Perfil_Risco" value="Conservador"> <strong>Conservador:</strong> Prioriza proteção total, sem possibilidade de ganhos cambiais</label>
+              <label class="radio-label"><input type="radio" name="Perfil_Risco" value="Moderado"> <strong>Moderado:</strong> Busca equilíbrio entre proteção e possibilidade de ganhos cambiais</label>
+              <label class="radio-label"><input type="radio" name="Perfil_Risco" value="Arrojado"> <strong>Arrojado:</strong> Aceita exposição parcial mirando possíveis ganhos cambiais</label>
+            </div>
+          </div>
+          <h4 style="font-size: 1rem; color: var(--secondary-color); margin-top: 15px; margin-bottom: 10px;">7.2.2 Horizonte de Proteção Desejado</h4>
+          <div class="form-group">
+            <label>Para qual horizonte de tempo busca proteção?</label>
+            <select name="Horizonte_Protecao">
+              <option value="">Selecione...</option>
+              <option value="1-3_meses">1-3 meses</option>
+              <option value="3-6_meses">3-6 meses</option>
+              <option value="6-12_meses">6-12 meses</option>
+              <option value="Mais_12_meses">Acima de 12 meses</option>
+            </select>
+          </div>
+          <h4 style="font-size: 1rem; color: var(--secondary-color); margin-top: 15px; margin-bottom: 10px;">7.2.3 Percentual de Hedge</h4>
+          <div class="form-group">
+            <label>Qual percentual da exposição pretende proteger?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="100%"> 100% (proteção total)</label>
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="75-90%"> 75-90%</label>
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="50-75%"> 50-75%</label>
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="25-50%"> 25-50%</label>
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="Menos_25%"> Menos de 25%</label>
+              <label class="radio-label"><input type="radio" name="Percentual_Desejado_Hedge" value="Variavel_Cenario"> Variável conforme cenário</label>
+            </div>
+          </div>
+          <h3>7.3 Restrições e Limitações</h3>
+          <div class="form-group">
+            <label>Existem restrições internas para operações de derivativos?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Tem_Restricoes_Derivativos" value="Sim_Restricoes" onclick="toggleConditional('restricoesContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Tem_Restricoes_Derivativos" value="Nao_Restricoes" onclick="toggleConditional('restricoesContainer', false)"> Não</label>
+            </div>
+            <div id="restricoesContainer" class="conditional-field">
+              <label>Quais restrições?</label>
+              <textarea name="Descricao_Restricoes" rows="2" placeholder="Descreva as restrições internas..."></textarea>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Existe limite de valor para operações sem aprovação de diretoria?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Tem_Limite_Operacional" value="Sim_Limite" onclick="toggleConditional('limiteContainer', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Tem_Limite_Operacional" value="Nao_Limite" onclick="toggleConditional('limiteContainer', false)"> Não</label>
+            </div>
+            <div id="limiteContainer" class="conditional-field">
+              <label>Qual o limite (USD)?</label>
+              <input type="text" name="Valor_Limite_Sem_Aprovacao_USD" placeholder="US$ 0.00" oninput="formatCurrencyUSD(this)">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>A empresa pode operar com instrumentos que exigem margem de garantia?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Pode_Operar_Margem" value="Sim_Pode"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Pode_Operar_Margem" value="Nao_Pode"> Não</label>
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(7)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(7)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section8">
+          <h2>8. Informações Operacionais e de Processos</h2>
+          <h3>8.1 Estrutura Interna</h3>
+          <div class="form-group">
+            <label>Quantas pessoas estão envolvidas na gestão financeira/cambial?</label>
+            <input type="number" name="Qtd_Pessoas_Gestao_Cambial" min="0" placeholder="Número de pessoas">
+          </div>
+          <div class="form-group">
+            <label>Existe área de Tesouraria estruturada?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Tem_Tesouraria_Estruturada" value="Sim_Tesouraria"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Tem_Tesouraria_Estruturada" value="Nao_Tesouraria"> Não</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="responsavelNome" class="required">Nome do Responsável (Decisão Câmbio)</label>
+            <input type="text" id="responsavelNome" name="Nome_Responsavel_Cambio" required>
+          </div>
+          <div class="form-group">
+            <label for="responsavelCargo">Cargo do Responsável</label>
+            <input type="text" id="responsavelCargo" name="Cargo_Responsavel_Cambio">
+          </div>
+          <div class="form-group">
+            <label for="responsavelEmail" class="required">E-mail Corporativo</label>
+            <input type="email" id="responsavelEmail" name="Email_Responsavel" required>
+          </div>
+          <div class="form-group">
+            <label for="responsavelTel">Telefone</label>
+            <input type="tel" id="responsavelTel" name="Telefone_Responsavel" placeholder="(XX) XXXXX-XXXX">
+          </div>
+          <h3>8.2 Sistemas e Controles</h3>
+          <div class="form-group">
+            <label>A empresa utiliza algum sistema de gestão (ERP)?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Usa_ERP" value="Sim_ERP" onclick="toggleConditional('erpName', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Usa_ERP" value="Nao_ERP" onclick="toggleConditional('erpName', false)"> Não</label>
+            </div>
+            <div id="erpName" class="conditional-field">
+              <label>Qual sistema?</label>
+              <input type="text" name="Nome_Sistema_ERP" placeholder="Ex: SAP, TOTVS">
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Como é feito o controle das posições em moeda estrangeira?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Forma_Controle_Posicao" value="Planilhas_Excel"> Planilhas Excel</label>
+              <label class="radio-label"><input type="radio" name="Forma_Controle_Posicao" value="Sistema_ERP"> Sistema integrado (ERP)</label>
+              <label class="radio-label"><input type="radio" name="Forma_Controle_Posicao" value="Software_Tesouraria"> Software especializado de tesouraria</label>
+              <label class="radio-label"><input type="radio" name="Forma_Controle_Posicao" value="Manual"> Controle manual</label>
+              <label class="radio-label"><input type="radio" name="Forma_Controle_Posicao" value="Sem_Controle"> Não há controle estruturado</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label>Com qual frequência é realizada a conciliação cambial?</label>
+            <select name="Frequencia_Conciliacao_Cambial">
+              <option value="">Selecione...</option>
+              <option value="Diaria">Diária</option>
+              <option value="Semanal">Semanal</option>
+              <option value="Mensal">Mensal</option>
+              <option value="Irregular">Irregular</option>
+              <option value="Nao_Realizada">Não é realizada</option>
+            </select>
+          </div>
+          <h3>8.3 Relacionamento Bancário</h3>
+          <div class="form-group">
+            <label>Principais bancos com os quais opera:</label>
+            <input type="text" name="Banco_Relacionamento_01" placeholder="Banco 1" style="margin-bottom: 8px;">
+            <input type="text" name="Banco_Relacionamento_02" placeholder="Banco 2" style="margin-bottom: 8px;">
+            <input type="text" name="Banco_Relacionamento_03" placeholder="Banco 3">
+          </div>
+          <div class="form-group">
+            <label>Possui relacionamento com outras mesas de câmbio/corretoras?</label>
+            <div class="options-group">
+              <label class="radio-label"><input type="radio" name="Relacionamento_Outras_Corretoras" value="Sim_Outras" onclick="toggleConditional('corretorasNome', true)"> Sim</label>
+              <label class="radio-label"><input type="radio" name="Relacionamento_Outras_Corretoras" value="Nao_Outras" onclick="toggleConditional('corretorasNome', false)"> Não</label>
+            </div>
+            <div id="corretorasNome" class="conditional-field">
+              <label>Quais?</label>
+              <input type="text" name="Nome_Outras_Corretoras" placeholder="Nome das corretoras">
+            </div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(8)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(8)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section9">
+          <h2>9. Cenários e Expectativas</h2>
+          <p style="font-size: 0.9rem; color: var(--secondary-color); margin-bottom: 20px;">Esta seção já foi preenchida na Seção 5.2. Caso deseje revisar ou modificar suas respostas, volte à Seção 5.</p>
+          <div class="summary-card">
+            <h3>Suas Expectativas Cambiais (Resumo)</h3>
+            <div class="summary-item"><span class="summary-label">Taxa no Orçamento:</span><span class="summary-value" id="sumTaxaOrc">-</span></div>
+            <div class="summary-item"><span class="summary-label">Taxa Inviável:</span><span class="summary-value" style="color: #dc2626;" id="sumTaxaInv">-</span></div>
+            <div class="summary-item"><span class="summary-label">Taxa Confortável:</span><span class="summary-value" style="color: #16a34a;" id="sumTaxaConf">-</span></div>
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(9)">Anterior</button>
+            <button type="button" class="btn-next" onclick="nextSection(9)">Próximo</button>
+          </div>
+        </div>
+
+        <div class="form-section" id="section10">
+          <h2>10. Finalização e Resumo</h2>
+          <div class="summary-card">
+            <h3>Resumo do Diagnóstico</h3>
+            <div class="summary-item"><span class="summary-label">Exposição Anual Estimada:</span><span class="summary-value" id="sumTotalExp">US$ 0.00</span></div>
+            <div class="summary-item"><span class="summary-label">Exposição Líquida Mensal:</span><span class="summary-value" id="sumNetExp">US$ 0.00</span></div>
+            <div class="summary-item"><span class="summary-label">Perfil de Risco:</span><span class="summary-value" id="sumRiskProfile">-</span></div>
+            <div class="summary-item"><span class="summary-label">Já realizou Hedge:</span><span class="summary-value" id="sumHedgeExp">Não informado</span></div>
+          </div>
+          <h3>10.1 Serviços de Interesse</h3>
+          <div class="form-group">
+            <label>Além de operações de hedge, quais serviços seriam relevantes? (múltipla escolha)</label>
+            <div class="options-group">
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Assessoria_Politica"> Assessoria em política de hedge</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Relatorios_Mercado"> Relatórios periódicos de mercado</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Treinamento_Equipe"> Treinamento da equipe em derivativos</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Consultoria_Hedge_Accounting"> Consultoria em hedge accounting</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Stress_Test"> Análise de sensibilidade e stress test</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Suporte_Orcamento"> Suporte em orçamento cambial</label>
+              <label class="checkbox-label"><input type="checkbox" name="Servicos_Interesse" value="Outros"> Outros: <input type="text" name="Servicos_Outros_Descricao" style="width: 200px; display: inline-block; margin-left: 10px;"></label>
+            </div>
+          </div>
+          <h3>10.2 Comentários e Informações Adicionais</h3>
+          <div class="form-group">
+            <label for="obsFinais">Há alguma informação adicional relevante?</label>
+            <textarea id="obsFinais" name="Observacoes_Finais" rows="5"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="checkbox-label" style="background-color: #eff6ff; border-color: var(--primary-light)">
+              <input type="checkbox" name="Declaracao_Veracidade" value="Aceito" required>
+              <strong>Declaro que as informações fornecidas são verdadeiras e completas para fins de análise de crédito e risco.</strong>
+            </label>
+          </div>
+          <div class="form-group">
+            <label>Data:</label>
+            <input type="date" id="dateToday" name="Data_Preenchimento" readonly style="background-color: #f1f5f9">
+          </div>
+          <div class="nav-buttons">
+            <button type="button" class="btn-prev" onclick="prevSection(10)">Anterior</button>
+            <button type="button" class="btn-submit" onclick="submitForm()">Enviar Questionário</button>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <script>
+      // Set today's date
+      document.getElementById('dateToday').valueAsDate = new Date();
+
+      // Navigation Logic
+      let currentSection = 1;
+      const totalSections = 10;
+
+      function showSection(n) {
+        document.querySelectorAll('.form-section').forEach((sec) => {
+          sec.classList.remove('active');
+        });
+        document.getElementById('section' + n).classList.add('active');
+        updateProgressBar();
+        window.scrollTo(0, 0);
+      }
+
+      function nextSection(n) {
+        if (validateSection(n)) {
+          if (n < totalSections) {
+            currentSection = n + 1;
+            showSection(currentSection);
+            updateSummary();
+          }
+        } else {
+          alert('Por favor, preencha os campos obrigatórios marcados com *');
+        }
+      }
+
+      function prevSection(n) {
+        if (n > 1) {
+          currentSection = n - 1;
+          showSection(currentSection);
+        }
+      }
+
+      function validateSection(n) {
+        const section = document.getElementById('section' + n);
+        const requiredInputs = section.querySelectorAll('[required]');
+        let valid = true;
+        requiredInputs.forEach((input) => {
+          if (!input.value || (input.type === 'radio' && !section.querySelector(`input[name="${input.name}"]:checked`))) {
+            input.style.borderColor = '#ef4444';
+            valid = false;
+          } else {
+            input.style.borderColor = '#e2e8f0';
+          }
+        });
+        return valid;
+      }
+
+      function updateProgressBar() {
+        const progress = (currentSection / totalSections) * 100;
+        document.getElementById('progressBar').style.width = progress + '%';
+        document.getElementById('progressText').innerText = Math.round(progress) + '% Concluído';
+      }
+
+      // Conditional Logic
+      function toggleConditional(id, show) {
+        const el = document.getElementById(id);
+        el.style.display = show ? 'block' : 'none';
+      }
+      function toggleHedgeExp(show) {
+        document.getElementById('hedgeExperienceYes').style.display = show ? 'block' : 'none';
+        document.getElementById('hedgeExperienceNo').style.display = show ? 'none' : 'block';
+      }
+
+      // Formatting Functions
+      function maskCNPJ(v) {
+        v.value = v.value.replace(/\D/g, '').replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d)/, '$1-$2').slice(0, 18);
+      }
+      function formatCurrencyBRL(input) {
+        let value = input.value.replace(/\D/g, '');
+        input.value = (value / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+      function formatCurrencyUSD(input) {
+        let value = input.value.replace(/\D/g, '');
+        input.value = (value / 100).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      }
+      function parseCurrencyUSD(str) {
+        return parseFloat(str.replace(/[^0-9.-]+/g, '')) || 0;
+      }
+
+      // Calculation Logic
+      function calculateMonthlyAvg() {
+        const total = parseCurrencyUSD(document.getElementById('totalImport12m').value);
+        document.getElementById('mediaMensalUSD').value = (total / 12).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      }
+      function calculateTotalProj() {
+        let totalConf = 0; let totalProv = 0;
+        document.querySelectorAll('.proj-input-conf').forEach((input) => { totalConf += parseCurrencyUSD(input.value); });
+        document.querySelectorAll('.proj-input-prov').forEach((input) => { totalProv += parseCurrencyUSD(input.value); });
+        const totalAnual = totalConf + totalProv;
+        
+        // Updates display
+        document.getElementById('totalConfDisplay').innerText = totalConf.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        document.getElementById('totalProvDisplay').innerText = totalProv.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        document.getElementById('totalAnualDisplay').innerText = totalAnual.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        
+        // Updates Hidden Inputs for Email
+        document.getElementById('totalConfInput').value = totalConf.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        document.getElementById('totalProvInput').value = totalProv.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+        document.getElementById('totalAnualInput').value = totalAnual.toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      }
+      function calculateNetExposure() {
+        let importAvg = parseCurrencyUSD(document.getElementById('mediaMensalUSD').value);
+        if (importAvg === 0) {
+          const totalImport = parseCurrencyUSD(document.getElementById('totalImport12m').value);
+          importAvg = totalImport / 12;
+        }
+        const exportAvg = parseCurrencyUSD(document.getElementById('receitaMensal').value);
+        document.getElementById('netExposureDisplay').value = (importAvg - exportAvg).toLocaleString('en-US', { style: 'currency', currency: 'USD' });
+      }
+
+      // Summary Update
+      function updateSummary() {
+        const totalAnual = document.getElementById('totalAnualDisplay');
+        if (totalAnual && totalAnual.innerText !== 'US$ 0.00') {
+          document.getElementById('sumTotalExp').innerText = totalAnual.innerText;
+        } else {
+          const totalImport = document.getElementById('totalImport12m').value;
+          if (totalImport) document.getElementById('sumTotalExp').innerText = totalImport;
+        }
+        document.getElementById('sumNetExp').innerText = document.getElementById('netExposureDisplay').value;
+        const profile = document.querySelector('input[name="Perfil_Risco"]:checked');
+        if (profile) document.getElementById('sumRiskProfile').innerText = profile.value;
+        const hedgeHist = document.querySelector('input[name="Ja_Realizou_Hedge"]:checked');
+        if (hedgeHist) document.getElementById('sumHedgeExp').innerText = hedgeHist.value.includes('Sim') ? 'Sim' : 'Não';
+      }
+
+      function updateSection9Summary() {
+        const taxaOrc = document.getElementById('taxaOrcamento').value;
+        const taxaInv = document.getElementById('taxaInviavel').value;
+        const taxaConf = document.getElementById('taxaConfortavel').value;
+        document.getElementById('sumTaxaOrc').innerText = taxaOrc || '-';
+        document.getElementById('sumTaxaInv').innerText = taxaInv || '-';
+        document.getElementById('sumTaxaConf').innerText = taxaConf || '-';
+      }
+
+      function submitForm() {
+        if (confirm('Deseja confirmar o envio das informações?')) {
+          document.querySelector("form").submit();
+        }
+      }
+    </script>
+  </body>
+</html>
